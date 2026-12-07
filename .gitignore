@@ -1,0 +1,14 @@
+# Tooling & cache
+.impeccable/
+__pycache__/
+*.pyc
+
+# Blender backup files
+*.blend1
+
+# Internal work logs
+REVISION_LOG_DIORAMA.md
+
+# OS metadata
+.DS_Store
+Thumbs.db

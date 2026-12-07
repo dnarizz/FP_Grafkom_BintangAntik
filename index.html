@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Showroom 3D Multi-Booth ala IKEA untuk UMKM kerajinan marmer & onyx Bintang Antik Sejahtera Campurdarat, Tulungagung. Front page full-viewport 3D dengan dashboard katalog, atlas material, dan portofolio.">
+  <title>Bintang Antik Sejahtera — Showroom 3D Marmer &amp; Onyx Tulungagung</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%23F7F4EE'/%3E%3Cpolygon points='4,6 20,4 24,18 8,24' stroke='%239E7438' stroke-width='1.8' fill='none'/%3E%3Cpolygon points='8,10 18,9 20,17 10,20' stroke='%231E1915' stroke-width='1.2' fill='none'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./css/styles.css?v=20261207-21">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#studio">Langsung ke Showroom 3D</a>
+
+  <!-- Layer 1: Full-Viewport Interactive 3D Showroom Front Page -->
+  <main id="studio" class="showroom-viewport" aria-label="Showroom 3D Interaktif Bintang Antik Sejahtera">
+    <div id="webgl-stage" class="webgl-stage"></div>
+
+    <!-- Floating Top HUD -->
+    <header class="hud-top-bar">
+      <div class="hud-top-left">
+        <a href="#studio" id="brand-reset-link" class="brand-pill" aria-label="Bintang Antik Sejahtera Showroom 3D">
+          <svg class="brand-emblem" width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <polygon points="4,6 20,4 24,18 8,24" stroke="#9E7438" stroke-width="1.8" fill="none"/>
+            <polygon points="8,10 18,9 20,17 10,20" stroke="#1E1915" stroke-width="1.3" fill="none"/>
+            <line x1="4" y1="6" x2="10" y2="20" stroke="#B88B4A" stroke-width="1"/>
+          </svg>
+          <span class="brand-wordmark">Bintang Antik Sejahtera</span>
+        </a>
+
+        <button type="button" id="btn-back-booth" class="btn-back-booth" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M19 12H5M11 6l-6 6 6 6"/>
+          </svg>
+          <span>Kembali ke Booth</span>
+        </button>
+      </div>
+
+      <div class="hud-top-right">
+        <span id="stage-telemetry" class="stage-telemetry" aria-hidden="true">60 FPS</span>
+
+        <button type="button" id="btn-toggle-highlight" class="hud-btn hud-btn-highlight is-active" aria-pressed="true" title="Tampilkan atau sembunyikan highlight produk">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="4 2"/>
+            <rect x="8.5" y="8.5" width="7" height="7" rx="1"/>
+          </svg>
+          <span class="hud-btn-label">Highlight</span>
+        </button>
+
+        <button type="button" id="btn-reset-view" class="hud-btn" title="Atur ulang kamera dan skala">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span class="hud-btn-label">Reset</span>
+        </button>
+
+        <button type="button" id="btn-snapshot" class="hud-btn" title="Simpan tangkapan layar PNG">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <rect x="3" y="6" width="18" height="14" rx="1"/>
+            <circle cx="12" cy="13" r="3.5"/>
+            <path d="M8 6l1.5-2.5h5L16 6"/>
+          </svg>
+          <span class="hud-btn-label">Snapshot</span>
+        </button>
+
+        <button type="button" id="btn-toggle-controls" class="hud-btn" aria-expanded="false" aria-controls="controls-drawer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"/>
+            <circle cx="9" cy="6" r="2"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <circle cx="15" cy="12" r="2"/>
+            <line x1="4" y1="18" x2="20" y2="18"/>
+            <circle cx="11" cy="18" r="2"/>
+          </svg>
+          <span>Kontrol 3D</span>
+        </button>
+
+        <button type="button" id="btn-open-dashboard" class="hud-btn hud-btn-primary" aria-expanded="false" aria-controls="dashboard-view">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <rect x="3" y="3" width="8" height="8" rx="1.5"/>
+            <rect x="13" y="3" width="8" height="5" rx="1.5"/>
+            <rect x="13" y="10" width="8" height="11" rx="1.5"/>
+            <rect x="3" y="13" width="8" height="8" rx="1.5"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating Hover Tooltip on 3D Objects -->
+    <div id="stage-hover-tip" class="stage-hover-tip" hidden aria-hidden="true"></div>
+
+    <!-- Loading & Error Overlays -->
+    <div id="stage-loading" class="stage-overlay stage-loading" role="status" aria-live="polite">
+      <div class="loading-prism" aria-hidden="true"></div>
+      <p id="stage-loading-text" class="loading-text">Menyiapkan showroom 3D Bintang Antik Sejahtera...</p>
+    </div>
+
+    <div id="stage-error" class="stage-overlay stage-error" role="alert" hidden>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9E7438" stroke-width="1.6" aria-hidden="true">
+        <polygon points="12,3 22,20 2,20"/>
+        <line x1="12" y1="9" x2="12" y2="14"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <p class="error-title">Kanvas 3D tidak dapat dimuat</p>
+      <p class="error-detail">Pastikan WebGL aktif dan halaman dibuka melalui HTTP server lokal (bukan file://).</p>
+    </div>
+
+    <!-- Floating Bottom Dock: Focus Readout Pill + Hint -->
+    <div class="hud-bottom-dock">
+      <div id="hud-focus-pill" class="hud-focus-pill" hidden>
+        <div class="hud-focus-text">
+          <strong id="hud-focus-name">Meja Kopi Monolit</strong>
+          <span id="hud-focus-meta">120 × 70 × 42 cm · Rp 4.850.000</span>
+        </div>
+        <button type="button" id="btn-hud-desc" class="hud-focus-action">Deskripsi</button>
+      </div>
+
+      <div class="stage-hint" aria-hidden="true">
+        <span>Klik objek 3D untuk fokus</span>
+        <span class="hint-sep"></span>
+        <span>Seret untuk putar</span>
+        <span class="hint-sep"></span>
+        <span>Gulir untuk zoom</span>
+      </div>
+
+    </div>
+
+    <!-- Left scene dock: standalone round icons that widen to show the scene name on hover or focus -->
+    <nav id="booth-tabs" class="scene-dock" aria-label="Pilihan ruang showroom"></nav>
+
+    <!-- Bottom-left stone dock: room floor by default (hidden in the open-air B-05); the selected product's stone while a product is in focus -->
+    <div id="floor-controls" class="floor-dock" role="group" aria-label="Pilihan batu lantai ruangan">
+      <button type="button" class="floor-chip floor-chip-default is-active" data-floor="bawaan" data-chip-name="Ubin Bawaan" aria-label="Lantai: ubin bawaan ruangan" aria-pressed="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M12 4v16M4 12h16"/></svg>
+      </button>
+      <button type="button" class="floor-chip swatch-kawi" data-floor="kawi-agung" data-chip-name="Kawi Agung" aria-label="Lantai: Kawi Agung" aria-pressed="false"></button>
+      <button type="button" class="floor-chip swatch-carrara" data-floor="carrara" data-chip-name="Carrara" aria-label="Lantai: Carrara" aria-pressed="false"></button>
+      <button type="button" class="floor-chip swatch-nero" data-floor="nero-marquina" data-chip-name="Nero Marquina" aria-label="Lantai: Nero Marquina" aria-pressed="false"></button>
+      <button type="button" class="floor-chip swatch-onyx" data-floor="onyx-madu" data-chip-name="Onyx Putih" aria-label="Lantai: Onyx Putih" aria-pressed="false"></button>
+      <span class="floor-caption" aria-hidden="true">
+        <span class="floor-caption-key">Lantai</span>
+        <span class="floor-caption-name">Ubin Bawaan</span>
+      </span>
+    </div>
+
+    <div id="material-controls" class="floor-dock" role="group" aria-label="Pilihan batu produk terpilih" hidden>
+      <button type="button" class="floor-chip floor-chip-default is-active" data-stone="asli" data-chip-name="Finishing Asli" aria-label="Material: finishing asli produk" aria-pressed="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4l3 16 3-16"/></svg>
+      </button>
+      <button type="button" class="floor-chip swatch-kawi" data-stone="kawi-agung" data-chip-name="Kawi Agung" aria-label="Material: Kawi Agung" aria-pressed="false"></button>
+      <button type="button" class="floor-chip swatch-carrara" data-stone="carrara" data-chip-name="Carrara" aria-label="Material: Carrara" aria-pressed="false"></button>
+      <button type="button" class="floor-chip swatch-nero" data-stone="nero-marquina" data-chip-name="Nero Marquina" aria-label="Material: Nero Marquina" aria-pressed="false"></button>
+      <button type="button" class="floor-chip swatch-onyx" data-stone="onyx-madu" data-chip-name="Onyx Putih" aria-label="Material: Onyx Putih" aria-pressed="false"></button>
+      <button type="button" class="floor-chip swatch-glsl" data-stone="glsl-procedural" data-chip-name="Calacatta Gold" aria-label="Material: Calacatta Gold (shader GLSL)" aria-pressed="false"></button>
+      <span class="floor-caption" aria-hidden="true">
+        <span class="floor-caption-key">Material</span>
+        <span class="floor-caption-name">Finishing Asli</span>
+      </span>
+    </div>
+
+    <!-- Layer 2: Collapsible Right 3D Controls Drawer (Controls Only, No Long Prose) -->
+    <aside id="controls-drawer" class="controls-drawer" aria-label="Panel Kontrol 3D & Material" hidden>
+      <div class="drawer-header">
+        <h2 class="drawer-title">Kontrol Showroom</h2>
+        <button type="button" id="btn-close-controls" class="drawer-close-btn" aria-label="Tutup panel kontrol">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Items Inside Active Booth -->
+        <div class="rail-group">
+          <div class="rail-group-head rail-head-inline">
+            <h3 class="rail-title">Barang di Dalam Ruang</h3>
+            <button type="button" id="btn-drawer-to-dashboard" class="drawer-link-btn">Deskripsi di Dashboard →</button>
+          </div>
+          <div id="booth-items-list" class="product-grid" role="group" aria-label="Produk dalam booth aktif"></div>
+        </div>
+
+        <!-- Item-Specific Material Controls -->
+        <div id="focus-detail-panels" hidden>
+          <!-- Conditional GLSL Controls -->
+          <div id="glsl-controls" class="rail-group rail-conditional" hidden>
+            <div class="rail-group-head">
+              <h3 class="rail-title">Parameter Shader GLSL</h3>
+            </div>
+            <div class="slider-stack">
+              <div class="slider-row">
+                <div class="slider-label-row">
+                  <label for="slider-vein-scale">Skala Urat</label>
+                  <output id="val-vein-scale" for="slider-vein-scale" class="mono-readout">2.60×</output>
+                </div>
+                <input type="range" id="slider-vein-scale" min="1.0" max="10.0" step="0.1" value="2.6">
+              </div>
+              <div class="slider-row">
+                <div class="slider-label-row">
+                  <label for="slider-vein-turb">Turbulensi fBm</label>
+                  <output id="val-vein-turb" for="slider-vein-turb" class="mono-readout">1.35</output>
+                </div>
+                <input type="range" id="slider-vein-turb" min="0.5" max="8.0" step="0.05" value="1.35">
+              </div>
+              <div class="color-pair">
+                <label class="color-picker-field">
+                  <span>Warna Dasar</span>
+                  <input type="color" id="input-base-color" value="#F3F0EA">
+                </label>
+                <label class="color-picker-field">
+                  <span>Warna Urat</span>
+                  <input type="color" id="input-vein-color" value="#6B6358">
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Conditional Live Engraving (Plakat, Batu Nisan, Prasasti) -->
+          <div id="plaque-controls" class="rail-group rail-conditional" hidden>
+            <div class="rail-group-head">
+              <h3 class="rail-title">Grafir Ukiran Real-Time</h3>
+            </div>
+            <div class="plaque-form">
+              <label class="text-field">
+                <span id="label-plaque-title">Judul / Kalimat Pembuka</span>
+                <input type="text" id="input-plaque-title" value="PENGHARGAAN" maxlength="40" autocomplete="off">
+              </label>
+              <label class="text-field">
+                <span>Nama Penerima / Tokoh</span>
+                <input type="text" id="input-plaque-name" value="Dr. Hendra Wijaya" maxlength="42" autocomplete="off">
+              </label>
+              <label class="text-field">
+                <span>Keterangan / Tanggal</span>
+                <input type="text" id="input-plaque-sub" value="Campurdarat, Tulungagung" maxlength="46" autocomplete="off">
+              </label>
+              <div class="engrave-colors">
+                <span class="sub-label">Tinta Grafir</span>
+                <div class="segmented-row" role="group" aria-label="Warna tinta ukiran">
+                  <button type="button" class="seg-btn is-active" data-engrave-color="gold" aria-pressed="true">Emas</button>
+                  <button type="button" class="seg-btn" data-engrave-color="obsidian" aria-pressed="false">Obsidian</button>
+                  <button type="button" class="seg-btn" data-engrave-color="chalk" aria-pressed="false">Kapur</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Conditional Onyx Backlight Controls -->
+          <div id="onyx-controls" class="rail-group rail-conditional" hidden>
+            <div class="rail-group-head rail-head-inline">
+              <h3 class="rail-title">Pendar Backlit Onyx</h3>
+              <button type="button" id="toggle-onyx-lamp" class="toggle-pill is-active" aria-pressed="true">
+                <span>Lampu Internal</span>
+              </button>
+            </div>
+            <div class="slider-stack">
+              <div class="slider-row">
+                <div class="slider-label-row">
+                  <label for="slider-lamp-intensity">Intensitas Cahaya</label>
+                  <output id="val-lamp-intensity" for="slider-lamp-intensity" class="mono-readout">2.2</output>
+                </div>
+                <input type="range" id="slider-lamp-intensity" min="0" max="4.0" step="0.1" value="2.2">
+              </div>
+              <div class="slider-row">
+                <div class="slider-label-row">
+                  <label for="slider-lamp-temp">Temperatur Warna</label>
+                  <output id="val-lamp-temp" for="slider-lamp-temp" class="mono-readout">2800 K</output>
+                </div>
+                <input type="range" id="slider-lamp-temp" min="2200" max="5500" step="50" value="2800">
+              </div>
+            </div>
+          </div>
+
+          <!-- Finish, Accent & Proportional Scale -->
+          <div class="rail-group">
+            <div class="rail-two-col">
+              <div>
+                <h3 class="rail-title">Finishing</h3>
+                <div class="segmented-row" role="group" aria-label="Finishing permukaan">
+                  <button type="button" class="seg-btn is-active" data-finish="polished" aria-pressed="true">Polished</button>
+                  <button type="button" class="seg-btn" data-finish="honed" aria-pressed="false">Honed</button>
+                </div>
+              </div>
+              <div>
+                <h3 class="rail-title">Aksen Logam</h3>
+                <div class="segmented-row" role="group" aria-label="Aksen material sekunder">
+                  <button type="button" class="seg-btn is-active" data-accent="brass" aria-pressed="true">Kuningan</button>
+                  <button type="button" class="seg-btn" data-accent="matte-black" aria-pressed="false">Hitam</button>
+                  <button type="button" class="seg-btn" data-accent="stone" aria-pressed="false">Batu</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="slider-row slider-spaced">
+              <div class="slider-label-row">
+                <label for="slider-scale">Skala Proporsional Produk</label>
+                <output id="val-scale" for="slider-scale" class="mono-readout">100%</output>
+              </div>
+              <input type="range" id="slider-scale" min="0.80" max="1.25" step="0.01" value="1.00">
+            </div>
+          </div>
+
+          <!-- Focus Camera Presets -->
+          <div id="focus-camera-group" class="rail-group">
+            <h3 class="rail-title">Sudut Kamera Fokus</h3>
+            <div class="segmented-row segmented-four" role="group" aria-label="Preset kamera fokus">
+              <button type="button" class="seg-btn is-active" data-camera="hero" aria-pressed="true">Hero</button>
+              <button type="button" class="seg-btn" data-camera="detail" aria-pressed="false">Detail</button>
+              <button type="button" class="seg-btn" data-camera="top" aria-pressed="false">Atas</button>
+              <button type="button" class="seg-btn" data-camera="side" aria-pressed="false">Samping</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Viewport display toggles -->
+        <div class="rail-group rail-group-last">
+          <h3 class="rail-title">Tampilan</h3>
+
+          <button type="button" id="toggle-highlight" class="toggle-btn toggle-btn-full is-active" aria-pressed="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="4 2"/>
+              <rect x="8.5" y="8.5" width="7" height="7" rx="1"/>
+            </svg>
+            <span>Highlight Produk</span>
+          </button>
+
+          <div class="toggle-pair toggle-spaced">
+            <button type="button" id="toggle-autorotate" class="toggle-btn" aria-pressed="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                <path d="M21 3v6h-6"/>
+              </svg>
+              <span>Auto-Rotate</span>
+            </button>
+            <button type="button" id="toggle-wireframe" class="toggle-btn" aria-pressed="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/>
+                <line x1="12" y1="2" x2="12" y2="22"/>
+                <line x1="3" y1="7" x2="21" y2="7"/>
+                <line x1="3" y1="17" x2="21" y2="17"/>
+              </svg>
+              <span>Wireframe</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right lighting dock: mirrors the scene dock and widens to the left to show the preset name -->
+    <nav id="lighting-dock" class="scene-dock scene-dock-right" aria-label="Preset pencahayaan showroom">
+      <button type="button" class="scene-dot is-active" data-lighting="gallery" aria-label="Pencahayaan Showroom" aria-pressed="true">
+        <span class="scene-dot-reveal" aria-hidden="true"><span class="scene-dot-label">Showroom</span></span>
+        <svg class="scene-dot-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+      </button>
+      <button type="button" class="scene-dot" data-lighting="nocturne" aria-label="Pencahayaan Nocturne" aria-pressed="false">
+        <span class="scene-dot-reveal" aria-hidden="true"><span class="scene-dot-label">Nocturne</span></span>
+        <svg class="scene-dot-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+      </button>
+      <button type="button" class="scene-dot" data-lighting="quarry-warm" aria-label="Pencahayaan Senja Kuari" aria-pressed="false">
+        <span class="scene-dot-reveal" aria-hidden="true"><span class="scene-dot-label">Senja Kuari</span></span>
+        <svg class="scene-dot-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M7 21h10"/><path d="M7.5 18a4.5 4.5 0 0 1 9 0"/><path d="M12 3v6M9.5 6.5 12 9l2.5-2.5"/><path d="M4.5 12.5l1.3 1.3M19.5 12.5l-1.3 1.3"/></svg>
+      </button>
+    </nav>
+  </main>
+
+  <!-- Layer 3: Full Dashboard Overlay (All Descriptions, Catalog, Material Atlas & Academic Portfolio) -->
+  <section id="dashboard-view" class="dashboard-view" role="dialog" aria-modal="true" aria-labelledby="dashboard-heading" hidden>
+    <aside class="dashboard-sidebar" aria-label="Navigasi Dashboard Bintang Antik Sejahtera">
+      <div class="dashboard-brand">
+        <svg class="brand-emblem" width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <polygon points="4,6 20,4 24,18 8,24" stroke="#9E7438" stroke-width="1.7" fill="none"/>
+          <polygon points="8,10 18,9 20,17 10,20" stroke="#1E1915" stroke-width="1.2" fill="none"/>
+          <line x1="4" y1="6" x2="10" y2="20" stroke="#B88B4A" stroke-width="1"/>
+        </svg>
+        <div>
+          <span class="brand-wordmark">Bintang Antik Sejahtera</span>
+          <span class="dashboard-submark">Dashboard Informasi</span>
+        </div>
+      </div>
+
+      <nav class="dashboard-nav" role="tablist" aria-label="Kategori informasi dashboard">
+        <button type="button" class="dash-nav-btn is-active" data-dash-tab="overview" role="tab" aria-selected="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span>Ringkasan &amp; Detail</span>
+        </button>
+
+        <button type="button" class="dash-nav-btn" data-dash-tab="directory" role="tab" aria-selected="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h10"/>
+          </svg>
+          <span>20 Produk &amp; 5 Ruang</span>
+        </button>
+
+        <button type="button" class="dash-nav-btn" data-dash-tab="atlas" role="tab" aria-selected="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <polygon points="12,3 21,8 12,13 3,8"/>
+            <polyline points="3,13 12,18 21,13"/>
+            <polyline points="3,17 12,22 21,17"/>
+          </svg>
+          <span>Atlas Material</span>
+        </button>
+
+        <button type="button" class="dash-nav-btn" data-dash-tab="portfolio" role="tab" aria-selected="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14,2 14,8 20,8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="14" y2="17"/>
+          </svg>
+          <span>Portofolio FP</span>
+        </button>
+      </nav>
+
+      <div class="dashboard-sidebar-foot">
+        <button type="button" id="btn-close-dashboard" class="btn-return-showroom">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M19 12H5M11 6l-6 6 6 6"/>
+          </svg>
+          <span>Kembali ke Showroom 3D</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="dashboard-main">
+      <!-- Tab 1: Ringkasan Showroom, Deskripsi Booth & Detail Produk Aktif -->
+      <div class="dashboard-panel" data-dash-panel="overview" role="tabpanel">
+        <div class="dashboard-container">
+          <div class="studio-header">
+            <h1 id="dashboard-heading" class="studio-title">Showroom Booth 3D Marmer &amp; Onyx Campurdarat</h1>
+            <p class="studio-lead">
+              Pilih salah satu dari 5 ruang tematik bergaya pameran interior, lalu klik produk mana saja di kanvas 3D untuk memperbesar detail, mengganti material batu, atau menulis grafir secara real-time. Batu lantai ruangan diganti dari panel <strong>Kontrol 3D</strong>.
+            </p>
+          </div>
+
+          <!-- Active Booth / Focused Product Specification & Craft Description -->
+          <section class="dash-card" aria-label="Spesifikasi dan Deskripsi Aktif">
+            <div class="dash-card-head">
+              <h2>Status &amp; Deskripsi Aktif di Showroom</h2>
+              <span id="detail-category-badge" class="mono-pill" hidden>Furnitur</span>
+            </div>
+
+            <div class="spec-strip" aria-live="polite">
+              <div class="spec-cell spec-cell-primary">
+                <span class="spec-label">Aktif di Panggung</span>
+                <strong id="spec-product-name" class="spec-value-display">Ruang Tamu</strong>
+                <span id="spec-stone-origin" class="spec-origin">Ruang tamu dengan meja kopi monolit, meja sisi, lampu onyx, dan mangkuk hias marmer</span>
+              </div>
+
+              <div class="spec-cell">
+                <span class="spec-label">Dimensi</span>
+                <span id="spec-dimensions" class="spec-value-mono">4 Produk Aktif</span>
+              </div>
+
+              <div class="spec-cell">
+                <span class="spec-label">Bobot</span>
+                <span id="spec-weight" class="spec-value-mono">Klik objek di booth</span>
+              </div>
+
+              <div class="spec-cell">
+                <span class="spec-label">Estimasi Harga</span>
+                <span id="spec-price" class="spec-value-mono spec-price">Pilih barang untuk melihat detail</span>
+              </div>
+            </div>
+
+            <div class="dash-description-body">
+              <p id="rail-booth-desc" class="dash-prose"></p>
+
+              <div id="focus-empty-prompt" class="dash-info-callout">
+                <h3>Cara Inspeksi Produk</h3>
+                <p>
+                  Klik langsung salah satu produk di ruang 3D (atau pilih dari panel <strong>Kontrol 3D</strong>) untuk memperbesar kamera, membaca narasi kriya lengkap di sini, dan mengganti jenis batu maupun finishing-nya.
+                </p>
+              </div>
+
+              <div id="dash-product-story-block" class="dash-story-grid" hidden>
+                <div class="dash-story-col">
+                  <h3>Deskripsi Kriya Produk</h3>
+                  <p id="detail-craft-story" class="dash-prose"></p>
+                </div>
+                <div class="dash-story-col">
+                  <h3>Catatan Proses Pahat &amp; Poles</h3>
+                  <p id="detail-carving-note" class="dash-prose"></p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5 Booth Thematic Overview Cards -->
+          <section class="dash-section-block" aria-labelledby="dash-booths-heading">
+            <h2 id="dash-booths-heading" class="sub-section-heading">Lima Ruang Pameran</h2>
+            <div id="dashboard-booth-cards" class="dash-booth-grid"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Tab 2: Full 5-Booth & 20-Product Directory -->
+      <div class="dashboard-panel" data-dash-panel="directory" role="tabpanel" hidden>
+        <div class="dashboard-container">
+          <section id="direktori" class="gallery-section-dash" aria-labelledby="direktori-heading">
+            <div class="section-intro-split">
+              <h2 id="direktori-heading" class="section-heading">Direktori 5 Ruang &amp; 20 Produk Kerajinan</h2>
+              <p class="section-prose">
+                Dari 20 produk kerajinan, 15 merupakan model <strong>Blender 5.2 (.glb)</strong> dan 5 dibangun sebagai geometri <strong>prosedural Three.js</strong>, semuanya ditempatkan di 5 ruang pamer tematik khas UMKM Campurdarat. Klik produk mana pun untuk menutup dashboard dan langsung memfokuskan objek di showroom 3D.
+              </p>
+            </div>
+
+            <div id="catalog-directory" class="catalog-directory"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Tab 3: Material Atlas -->
+      <div class="dashboard-panel" data-dash-panel="atlas" role="tabpanel" hidden>
+        <div class="dashboard-container">
+          <section id="katalog-batu" class="atlas-section-dash" aria-labelledby="atlas-heading">
+            <div class="section-intro-split">
+              <h2 id="atlas-heading" class="section-heading">Atlas Material Marmer &amp; Onyx Campurdarat</h2>
+              <p class="section-prose">
+                Setiap produk di dalam booth menggunakan tekstur PBR prosedural (Albedo, Roughness, dan Normal Map Sobel) yang dibangkitkan di sisi klien, ditambah marmer Calacatta Gold yang pola uratnya dihitung shader GLSL Simplex Noise di GPU.
+              </p>
+            </div>
+
+            <div class="specimen-ledger">
+              <article class="specimen-row">
+                <div class="specimen-slab swatch-kawi" aria-hidden="true"></div>
+                <div class="specimen-info">
+                  <h3>Kawi Agung</h3>
+                  <p>Marmer krem gading hangat khas pertambangan Campurdarat, Tulungagung dengan urat mineral keemasan dan abu-abu lembut.</p>
+                </div>
+                <dl class="specimen-specs">
+                  <div><dt>Asal</dt><dd>Campurdarat, Tulungagung</dd></div>
+                  <div><dt>Roughness</dt><dd class="mono-inline">0.12 (Polished) / 0.58 (Honed)</dd></div>
+                </dl>
+                <button type="button" class="atlas-apply-btn" data-stone="kawi-agung">Terapkan di Showroom</button>
+              </article>
+
+              <article class="specimen-row">
+                <div class="specimen-slab swatch-carrara" aria-hidden="true"></div>
+                <div class="specimen-info">
+                  <h3>Carrara Alpine</h3>
+                  <p>Putih kapur sejuk berpadu urat abu-abu berbulu halus, ideal untuk talenan dapur, vas bunga, dan meja sisi kontemporer.</p>
+                </div>
+                <dl class="specimen-specs">
+                  <div><dt>Referensi</dt><dd>Klasik Putih Mineral</dd></div>
+                  <div><dt>Clearcoat</dt><dd class="mono-inline">0.92 (Polished)</dd></div>
+                </dl>
+                <button type="button" class="atlas-apply-btn" data-stone="carrara">Terapkan di Showroom</button>
+              </article>
+
+              <article class="specimen-row">
+                <div class="specimen-slab swatch-nero" aria-hidden="true"></div>
+                <div class="specimen-info">
+                  <h3>Nero Marquina</h3>
+                  <p>Hitam pekat obsidian dengan garis urat kalsit kontras tinggi—favorit untuk cobek batu, plakat, prasasti, dan batu nisan buku.</p>
+                </div>
+                <dl class="specimen-specs">
+                  <div><dt>Karakter</dt><dd>Kontras Tinggi Obsidian</dd></div>
+                  <div><dt>Roughness</dt><dd class="mono-inline">0.12 – 0.58</dd></div>
+                </dl>
+                <button type="button" class="atlas-apply-btn" data-stone="nero-marquina">Terapkan di Showroom</button>
+              </article>
+
+              <article class="specimen-row">
+                <div class="specimen-slab swatch-onyx" aria-hidden="true"></div>
+                <div class="specimen-info">
+                  <h3>Onyx Putih</h3>
+                  <p>Batu onyx putih gading berlapis krem dengan urat karamel tipis; kesan tembus cahayanya dibuat dengan <code>sheen</code> dan pendar emisif hangat pada <code>MeshPhysicalMaterial</code> untuk Lampu dan Guci Onyx.</p>
+                </div>
+                <dl class="specimen-specs">
+                  <div><dt>Asal</dt><dd>Tulungagung Selatan</dd></div>
+                  <div><dt>Optik</dt><dd class="mono-inline">IOR 1.52 · Sheen + Emisif</dd></div>
+                </dl>
+                <button type="button" class="atlas-apply-btn" data-stone="onyx-madu">Terapkan di Showroom</button>
+              </article>
+
+              <article class="specimen-row">
+                <div class="specimen-slab swatch-glsl" aria-hidden="true"></div>
+                <div class="specimen-info">
+                  <h3>Calacatta Gold (Shader GLSL)</h3>
+                  <p>Marmer putih hangat berurat abu-abu dan emas. Pola uratnya dihitung 3D Simplex Noise + fBm di GPU, lalu disuntikkan ke <code>MeshPhysicalMaterial</code> sehingga ikut memantulkan lingkungan dan lapisan clearcoat.</p>
+                </div>
+                <dl class="specimen-specs">
+                  <div><dt>Algoritma</dt><dd>3D Simplex Noise + fBm</dd></div>
+                  <div><dt>Shading</dt><dd class="mono-inline">PBR + Clearcoat</dd></div>
+                </dl>
+                <button type="button" class="atlas-apply-btn" data-stone="glsl-procedural">Terapkan di Showroom</button>
+              </article>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Tab 4: Academic Portfolio -->
+      <div class="dashboard-panel" data-dash-panel="portfolio" role="tabpanel" hidden>
+        <div class="dashboard-container">
+          <section id="portofolio" class="portfolio-section-dash" aria-labelledby="portofolio-heading">
+            <div class="section-intro-split">
+              <h2 id="portofolio-heading" class="section-heading">Portofolio Final Project Grafika Komputer</h2>
+              <p class="section-prose">
+                Pengembangan lanjutan bertema <em>“Memanfaatkan ilmu grafika komputer untuk memberi nilai tambah pada usaha UMKM”</em> dengan pendekatan <strong>AMT (Amati, Tiru, Modifikasi)</strong> menjadi showroom pameran multi-booth bergaya IKEA.
+              </p>
+            </div>
+
+            <div class="portfolio-split">
+              <div class="portfolio-block">
+                <h3>Masalah Mitra UMKM Bintang Antik Sejahtera</h3>
+                <p>
+                  Pengrajin marmer &amp; onyx Campurdarat memiliki puluhan ragam produk—mulai dari furnitur, ubin lantai, alat dapur, guci, patung, relief, piagam, plakat, hingga batu nisan—yang sulit dipresentasikan secara utuh lewat foto datar.
+                </p>
+                <ul class="editorial-list">
+                  <li>Pembeli sulit membayangkan skala dan keserasian barang batu alam jika disandingkan dalam satu ruang interior nyata.</li>
+                  <li>Calon pembeli belum memahami nilai kerajinan pahat tangan dari bongkahan batu kuari mentah hingga menjadi produk poles siap pakai.</li>
+                </ul>
+              </div>
+
+              <div class="portfolio-block">
+                <h3>Solusi Showroom Multi-Ruang</h3>
+                <p>
+                  Memodifikasi arsitektur galeri 3D Three.js menjadi <strong>5 Ruang Showroom Interaktif</strong>, masing-masing berisi 4 produk, dengan pemilihan objek via raycasting dan material batu yang dapat diganti langsung.
+                </p>
+                <ul class="editorial-list">
+                  <li>Setiap barang di ruang dapat di-highlight, diklik untuk kamera fokus, dikustomisasi material/grafirnya secara independen, dan tetap tersimpan di dalam ruangnya.</li>
+                  <li>Batu lantai keempat ruang dalam dapat diganti dari panel kontrol, dan batu bingkai kijing di taman makam mengikuti pilihan pada panel sampel batu.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="pillars-section">
+              <h3 class="sub-section-heading">Empat Pilar Teknis Grafika Komputer</h3>
+              <div class="pillars-matrix">
+                <div class="pillar-cell">
+                  <h4>Transformasi, Kamera &amp; Raycasting</h4>
+                  <p>Normalisasi <code>Box3</code> ke <code>Y = 0</code> untuk 20 objek di 5 ruang tematik. <code>THREE.Raycaster</code> mendeteksi <em>hover highlight</em> dan klik objek untuk transisi kamera <em>fly-to</em> (interpolasi <code>lerp</code>) dengan batasan azimuth agar kamera tidak menembus dinding booth.</p>
+                </div>
+                <div class="pillar-cell">
+                  <h4>Pencahayaan, Shading &amp; Backlit Onyx</h4>
+                  <p>Menggunakan <code>ACESFilmicToneMapping</code>, <code>RoomEnvironment</code> PMREM, lampu sorot tracklight showroom, <code>PCFSoftShadowMap</code>, serta <code>MeshPhysicalMaterial</code> ber-<code>sheen</code> dan emisif + <code>PointLight</code> konversi Kelvin-to-RGB untuk Lampu dan Guci Onyx.</p>
+                </div>
+                <div class="pillar-cell">
+                  <h4>Shader Marmer GLSL &amp; Material Sinkron</h4>
+                  <p>Selain tekstur PBR prosedural Sobel, tersedia <strong>shader marmer GLSL 3D Simplex Noise + fBm</strong> yang parameternya diatur langsung. Ubin lantai ruang disusun ulang dari tekstur batu ke <code>CanvasTexture</code>, dan material bingkai kijing dibuat ulang setiap kali batu panel sampel diganti.</p>
+                </div>
+                <div class="pillar-cell">
+                  <h4>Aset Produk GLB, Prosedural &amp; Grafir Dinamis</h4>
+                  <p>15 produk dimodelkan sebagai aset <strong>Blender 5.2 (<code>.glb</code>)</strong> dan 5 produk dibangun dari geometri prosedural Three.js, semuanya diposisikan ke dalam 5 ruang prosedural, lengkap dengan <code>CanvasTexture</code> + <code>bumpMap</code> untuk grafir real-time Plakat, Piagam, Papan Nama, Batu Nisan Buku, dan Prasasti.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="academic-split">
+              <div class="ai-transparency">
+                <h3 class="sub-section-heading">Transparansi Penggunaan AI</h3>
+                <p>Penggunaan perangkat AI dalam proyek ini dicatat secara terbuka sesuai ketentuan akademik:</p>
+                <dl class="ai-ledger">
+                  <div>
+                    <dt>Aset 3D &amp; Geometri Prosedural</dt>
+                    <dd>AI asisten kode (Antigravity dan Claude) membantu menyusun skrip Blender <code>bpy</code> (15 produk <code>.glb</code>), 5 produk prosedural Three.js, serta modul geometri prosedural untuk arsitektur 5 ruang showroom.</dd>
+                  </div>
+                  <div>
+                    <dt>Engine WebGL &amp; GLSL Shader</dt>
+                    <dd>AI membantu merancang sistem raycasting showroom, shader marmer 3D Simplex Noise, pemilih lantai ruang, dan grafir kanvas multi-gaya.</dd>
+                  </div>
+                  <div>
+                    <dt>Kurasi &amp; Validasi Tim</dt>
+                    <dd>Pemilihan konsep booth bergaya IKEA, kurasi ragam produk asli Campurdarat Tulungagung, pengujian interaksi, dan penyusunan laporan dikendalikan penuh oleh tim kelompok.</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="team-block">
+                <h3 class="sub-section-heading">Pembagian Peran Anggota Kelompok</h3>
+                <div class="table-scroll">
+                  <table class="team-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">No</th>
+                        <th scope="col">Nama Anggota</th>
+                        <th scope="col">NIM</th>
+                        <th scope="col">Peran &amp; Kontribusi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="mono-inline">1</td>
+                        <td>Abrar Maulana</td>
+                        <td class="mono-inline">5025241125</td>
+                        <td></td>
+                      </tr>
+                      <tr>
+                        <td class="mono-inline">2</td>
+                        <td>Fairuz Hanif Rahmadi</td>
+                        <td class="mono-inline">5025241126</td>
+                        <td></td>
+                      </tr>
+                      <tr>
+                        <td class="mono-inline">3</td>
+                        <td>Danar Rizkia Yuda</td>
+                        <td class="mono-inline">5025241128</td>
+                        <td></td>
+                      </tr>
+                      <tr>
+                        <td class="mono-inline">4</td>
+                        <td>Muhammad Cholaif Al Ghifari</td>
+                        <td class="mono-inline">5025241210</td>
+                        <td></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./js/app.js?v=20261207-21"></script>
+</body>
+</html>
